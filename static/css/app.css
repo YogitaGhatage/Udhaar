@@ -1,0 +1,42 @@
+:root { --brand:#0f766e; --brand-dark:#0b5f59; --accent:#f59e0b;
+        --bs-link-color:#0f766e; --bs-link-hover-color:#0b5f59; }
+body { background:#f4f6f8; color:#1f2937;
+       font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
+
+.app-navbar { background:linear-gradient(90deg,#0f766e,#115e59); }
+.navbar-brand { font-weight:800; letter-spacing:.3px; }
+.navbar-brand .dot { color:var(--accent); }
+.app-navbar .nav-link { opacity:.85; border-radius:8px; padding:.45rem .8rem; }
+.app-navbar .nav-link:hover, .app-navbar .nav-link.active { opacity:1; background:rgba(255,255,255,.14); }
+
+.btn-primary { --bs-btn-bg:#0f766e; --bs-btn-border-color:#0f766e;
+  --bs-btn-hover-bg:#0b5f59; --bs-btn-hover-border-color:#0b5f59;
+  --bs-btn-active-bg:#0b5f59; --bs-btn-active-border-color:#0b5f59;
+  --bs-btn-disabled-bg:#0f766e; --bs-btn-disabled-border-color:#0f766e; }
+.btn-outline-primary { --bs-btn-color:#0f766e; --bs-btn-border-color:#0f766e;
+  --bs-btn-hover-bg:#0f766e; --bs-btn-hover-border-color:#0f766e; }
+
+.card { border:0; border-radius:16px;
+        box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px rgba(16,24,40,.04); }
+.stat-label { font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:#6b7280; }
+.stat-value { font-size:1.7rem; font-weight:700; }
+.stat-icon { width:40px; height:40px; border-radius:12px; display:inline-flex;
+             align-items:center; justify-content:center; background:#e6f4f1; color:var(--brand); }
+
+.avatar { width:42px; height:42px; border-radius:50%; background:#e6f4f1; color:var(--brand);
+          display:inline-flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+.avatar-lg { width:64px; height:64px; font-size:1.6rem; }
+.cust-row:hover { background:#f9fafb; }
+
+.hero { background:linear-gradient(135deg,#0f766e,#134e4a); color:#fff; border-radius:24px; }
+.msg-bubble { background:#dcf8c6; color:#111; border-radius:14px 14px 14px 2px;
+              padding:.9rem 1rem; font-size:.95rem; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+.feature-icon { font-size:1.6rem; color:var(--brand); }
+
+.reminder-box { background:#f0fdf4; border:1px dashed #86efac; border-radius:12px;
+                padding:.9rem 1rem; white-space:pre-wrap; font-size:.95rem; }
+
+.site-footer { border-top:1px solid #e5e7eb; background:#fff; }
+.pay-wrap { max-width:460px; margin:0 auto; padding:1.5rem 1rem 3rem; }
+
+@media print { .navbar, .site-footer, .no-print { display:none !important; } body { background:#fff; } }

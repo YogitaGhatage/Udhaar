@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Create your shop account · Udhaar{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7 col-lg-6">
+  <div class="card p-4">
+    <h1 class="h4 fw-bold mb-3">Create your shop account</h1>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+      <button class="btn btn-primary w-100">Create account</button>
+    </form>
+    <p class="text-center text-muted mt-3 mb-0">Already registered? <a href="{% url 'login' %}">Login</a></p>
+  </div>
+</div></div>
+{% endblock %}

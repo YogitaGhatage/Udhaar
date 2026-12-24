@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge rounded-pill text-bg-warning mb-3">For kirana, tailor &amp; neighbourhood shops</span>
+      <h1 class="display-5 fw-bold">Stop losing money in the paper khata.</h1>
+      <p class="lead opacity-75">Record udhaar in seconds, remind customers on WhatsApp in their own language, and let them pay with one UPI tap.</p>
+      <div class="d-flex gap-2 flex-wrap mt-4">
+        <a class="btn btn-warning btn-lg fw-semibold" href="{% url 'signup' %}">Start free</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'login' %}">Login</a>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="small opacity-75 mb-2">Sample reminder your customer receives (Hindi):</div>
+      <div class="msg-bubble">नमस्ते रमेश जी, शर्मा किराना की ओर से एक छोटा सा रिमाइंडर: आपके खाते में ₹850 बकाया है। सुविधा अनुसार यहाँ देखें और भुगतान करें: udhaar.app/p/…</div>
+    </div>
+  </div>
+</section>
+
+<h2 class="h4 fw-bold text-center mb-4">Built around how small shops really work</h2>
+<div class="row g-3 mb-5">
+  {% include 'ledger/_feature.html' with icon='bi-journal-text' title='Digital khata' text='Every credit and payment recorded with date and note. Balances are always calculated, never mistyped.' %}
+  {% include 'ledger/_feature.html' with icon='bi-whatsapp' title='Reminders in their language' text='English, Hindi or Marathi per customer. Polite at first, firmer when dues get old.' %}
+  {% include 'ledger/_feature.html' with icon='bi-qr-code' title='One-tap UPI pay page' text='Each customer gets a private link with their ledger, a Pay button and a QR code.' %}
+  {% include 'ledger/_feature.html' with icon='bi-graph-up-arrow' title='Know who owes what' text='Total outstanding, collected this month, top debtors and overdue customers at a glance.' %}
+  {% include 'ledger/_feature.html' with icon='bi-printer' title='Printable statements' text='Hand over a clean statement with running balance whenever a customer asks.' %}
+  {% include 'ledger/_feature.html' with icon='bi-shield-lock' title='Private to your shop' text="Your customers' data is visible only to you. Nobody else can open your ledger." %}
+</div>
+
+<h2 class="h4 fw-bold text-center mb-4">How it works</h2>
+<div class="row g-3 text-center mb-5">
+  <div class="col-md-4"><div class="card h-100 p-4"><div class="display-6 text-success">1</div><div class="fw-semibold">Add customers</div><div class="text-muted small">Name and WhatsApp number is enough.</div></div></div>
+  <div class="col-md-4"><div class="card h-100 p-4"><div class="display-6 text-success">2</div><div class="fw-semibold">Note credit &amp; payments</div><div class="text-muted small">Takes a few seconds per entry.</div></div></div>
+  <div class="col-md-4"><div class="card h-100 p-4"><div class="display-6 text-success">3</div><div class="fw-semibold">Send the reminder</div><div class="text-muted small">One tap opens WhatsApp with the message ready.</div></div></div>
+</div>
+{% endblock %}

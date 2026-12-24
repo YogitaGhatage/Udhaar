@@ -1,0 +1,77 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{{ shop_name }} · account of {{ customer.name }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="pay-wrap">
+   {% for m in messages %}<div class="alert alert-{{ m.tags }} py-2">{{ m }}</div>{% endfor %}
+  <div class="text-center mb-3">
+    <div class="avatar avatar-lg mx-auto mb-2">{{ shop_name|slice:":1"|upper }}</div>
+    <h1 class="h4 fw-bold mb-0">{{ shop_name }}</h1>
+    <div class="text-muted small">Account of {{ customer.name }}</div>
+  </div>
+
+  <div class="card mb-3"><div class="card-body text-center py-4">
+    {% if balance > 0 %}
+      <div class="stat-label">Amount pending</div>
+      <div class="display-5 fw-bold text-danger">₹{{ balance|floatformat:"-2" }}</div>
+      {% if upi_link %}
+        <a href="{{ upi_link }}" class="btn btn-primary btn-lg w-100 mt-3 d-md-none">
+          <i class="bi bi-phone me-1"></i>Pay with UPI app</a>
+        <div class="d-none d-md-block mt-3">
+          <div id="qr" class="d-inline-block p-2 bg-white border rounded"></div>
+          <div class="small text-muted mt-2">Scan with any UPI app</div>
+        </div>
+        <div class="small text-muted mt-3">UPI ID: <span class="fw-semibold">{{ upi_id }}</span></div>
+      {% else %}
+        <p class="mt-3 mb-0 text-muted">Please pay at the shop or contact {{ shop_name }}.</p>
+      {% endif %}
+    {% else %}
+      <div class="display-5 text-success"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="fw-semibold mt-2">All clear! Nothing is pending.</div>
+    {% endif %}
+  </div></div>
+
+    {% if balance > 0 %}
+  <div class="card mb-3"><div class="card-body">
+    {% if promise %}
+      <div class="alert alert-success py-2">You promised to pay by <strong>{{ promise.promised_date|date:"d M Y" }}</strong>. Thank you!</div>
+    {% endif %}
+    <div class="fw-semibold">Can't pay right now?</div>
+    <div class="small text-muted mb-2">Tell {{ shop_name }} when you will pay.</div>
+    <form method="post" action="{% url 'make_promise' customer.token %}" class="d-flex gap-2">{% csrf_token %}
+      <input type="date" name="date" class="form-control" min="{{ today }}" max="{{ max_date }}" required>
+      <button class="btn btn-outline-primary">Promise</button>
+    </form>
+  </div></div>
+  {% endif %}
+
+  <div class="card mb-3"><div class="card-body">
+    <div class="stat-label mb-2">Recent entries</div>
+    {% for t in entries %}
+      <div class="d-flex justify-content-between py-1 border-bottom">
+        <div><div>{{ t.get_kind_display }}</div>
+          <div class="small text-muted">{{ t.date|date:"d M Y" }}{% if t.note %} · {{ t.note }}{% endif %}</div></div>
+        <div class="fw-semibold {% if t.kind == 'credit' %}text-danger{% else %}text-success{% endif %}">
+          {% if t.kind == 'credit' %}+{% else %}−{% endif %}₹{{ t.amount|floatformat:"-2" }}</div>
+      </div>
+    {% empty %}<div class="text-muted small">No entries yet.</div>{% endfor %}
+  </div></div>
+
+  <p class="small text-muted text-center">Payments go directly to the shop's UPI account. Udhaar does not handle money. The shop updates your balance after receiving payment.</p>
+</div>
+
+{% if upi_link %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>new QRCode(document.getElementById('qr'), {text: "{{ upi_link|escapejs }}", width: 200, height: 200});</script>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="display-1 fw-bold text-muted">404</div>
+  <p class="lead">We couldn't find that page.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary">Go home</a>
+</div>
+{% endblock %}

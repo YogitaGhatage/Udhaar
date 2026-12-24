@@ -1,0 +1,166 @@
+```html
+{% extends 'base.html' %}
+{% block content %}
+
+<a href="{% url 'customer_list' %}">&larr; All customers</a>
+
+<h3 class="mt-2">
+    {{ customer.name }}
+    <small class="text-muted">{{ customer.phone }}</small>
+</h3>
+
+<div class="fs-4 mb-3">
+    Balance due:
+    <strong class="{% if customer.balance > 0 %}text-danger{% else %}text-success{% endif %}">
+        ₹{{ customer.balance }}
+    </strong>
+</div>
+
+{% with t=customer.trust %}
+<div class="card p-3 p-md-4 mb-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <div class="stat-label">Udhaar Score</div>
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="stat-value">{% if t.score is None %}—{% else %}{{ t.score }}{% endif %}</span>
+        <span class="badge text-bg-{{ t.css }}">{{ t.label }}</span>
+      </div>
+    </div>
+    <div class="small text-muted text-md-end">
+      {% if t.avg_delay is not None %}Usually clears credit in <strong>{{ t.avg_delay|floatformat:0 }} days</strong><br>{% endif %}
+      {% if t.oldest_days %}Oldest unpaid credit: <strong>{{ t.oldest_days }} days</strong>{% else %}No old dues{% endif %}
+    </div>
+  </div>
+  {% if customer.credit_limit %}
+    <hr class="my-3">
+    <div class="d-flex justify-content-between small mb-1">
+      <span>Credit limit ₹{{ customer.credit_limit|floatformat:"-2" }}</span>
+      <span>{{ customer.limit_used_pct }}% used</span>
+    </div>
+    <div class="progress" style="height:8px">
+      <div class="progress-bar {% if customer.limit_used_pct >= 100 %}bg-danger{% elif customer.limit_used_pct >= 80 %}bg-warning{% else %}bg-success{% endif %}"style="width:{{ customer.limit_used_pct }}%"></div>
+    </div>
+  {% endif %}
+  {% with pp=customer.active_promise %}{% if pp %}
+    <hr class="my-3">
+    <div class="small"><i class="bi bi-handshake"></i> Promised to pay by <strong>{{ pp.promised_date|date:"d M Y" }}</strong>
+      {% if pp.status == 'kept' %}<span class="badge text-bg-success">Kept</span>
+      {% elif pp.status == 'broken' %}<span class="badge text-bg-danger">Broken</span>
+      {% else %}<span class="badge text-bg-info">Pending</span>{% endif %}</div>
+  {% endif %}{% endwith %}
+</div>
+{% endwith %}
+
+{% if customer.balance > 0 and customer.whatsapp_link %}
+    <a href="{{ customer.whatsapp_link }}"
+       target="_blank"
+       rel="noopener"
+       class="btn btn-success mb-3">
+        Send WhatsApp reminder
+    </a>
+{% endif %}
+
+<!-- Customer action buttons -->
+<div class="mb-3 d-flex gap-2 flex-wrap">
+
+    <a href="{% url 'customer_statement' customer.pk %}"
+       class="btn btn-outline-dark btn-sm">
+        Statement
+    </a>
+
+    <a href="{% url 'customer_edit' customer.pk %}"
+       class="btn btn-outline-secondary btn-sm">
+        Edit customer
+    </a>
+
+    <form method="post"
+          action="{% url 'customer_delete' customer.pk %}"
+          onsubmit="return confirm('Delete {{ customer.name|escapejs }} and ALL their entries?');">
+
+        {% csrf_token %}
+
+        <button class="btn btn-outline-danger btn-sm">
+            Delete customer
+        </button>
+
+    </form>
+
+</div>
+
+<!-- New transaction form -->
+<div class="card mb-3">
+    <div class="card-body">
+
+        <h5>New entry</h5>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <button class="btn btn-success">
+                Save entry
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<!-- Transaction history -->
+<table class="table table-sm bg-white">
+
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Note</th>
+            <th class="text-end">Amount</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+
+    {% for t in transactions %}
+
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.get_kind_display }}</td>
+            <td>{{ t.note }}</td>
+
+            <td class="text-end {% if t.kind == 'credit' %}text-danger{% else %}text-success{% endif %}">
+                ₹{{ t.amount }}
+            </td>
+
+            <td class="text-end">
+
+                <a href="{% url 'transaction_edit' t.pk %}"
+                   class="btn btn-sm btn-link">
+                    Edit
+                </a>
+
+                <form method="post"
+                      action="{% url 'transaction_delete' t.pk %}"
+                      class="d-inline"
+                      onsubmit="return confirm('Delete this entry?');">
+
+                    {% csrf_token %}
+
+                    <button class="btn btn-sm btn-link text-danger">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+        </tr>
+
+    {% empty %}
+
+        <tr>
+            <td colspan="5">No entries yet.</td>
+        </tr>
+
+    {% endfor %}
+
+</table>
+
+{% endblock %}
+```

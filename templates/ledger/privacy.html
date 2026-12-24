@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Privacy · Udhaar{% endblock %}
+{% block content %}
+<div class="card p-4 p-md-5">
+  <h1 class="h3 fw-bold">Privacy</h1>
+  <ul>
+    <li>Your customers' names, phone numbers and entries are visible only to your shop account.</li>
+    <li>Each customer's pay page is reachable only through a long random link that you choose to send.</li>
+    <li>Udhaar does not process or verify payments. UPI payments go directly to the UPI ID you enter.</li>
+    <li>We do not sell or share your data.</li>
+    <li>Quick entry may send the text you type and your customers' names (never phone numbers or balances) to Google's Gemini API to understand it. You always confirm before anything is saved.</li>
+    <li>Photos you scan and questions you ask the AI assistant are sent to Google's Gemini API to be understood. Only the minimum needed is sent (never phone numbers), and nothing is saved from a photo until you confirm it. Avoid photographing pages that contain unrelated personal information.</li>
+  </ul>
+</div>
+{% endblock %}

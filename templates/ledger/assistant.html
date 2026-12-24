@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Ask AI · Udhaar{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card p-3 p-md-4">
+  <h1 class="h5 fw-bold mb-1"><i class="bi bi-stars text-warning"></i> Ask Udhaar</h1>
+  <div class="small text-muted mb-3">Ask about your ledger in English, Hindi, Marathi or Hinglish. The assistant can only read your own shop's data.</div>
+
+  <div id="chat" class="mb-3" style="min-height:240px;max-height:55vh;overflow-y:auto"></div>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {% for q in suggestions %}<button type="button" class="btn btn-sm btn-outline-secondary chip">{{ q }}</button>{% endfor %}
+  </div>
+
+  <form id="askform" class="input-group">{% csrf_token %}
+    <input id="q" class="form-control" maxlength="500" autocomplete="off" required
+           placeholder="e.g. Tell me about Ramesh">
+    <button class="btn btn-primary" id="send">Ask</button>
+  </form>
+</div></div></div>
+
+<script>
+(function () {
+  var chat = document.getElementById('chat'), form = document.getElementById('askform'),
+      input = document.getElementById('q'), send = document.getElementById('send'),
+      csrf = form.querySelector('[name=csrfmiddlewaretoken]').value, history = [];
+
+  function bubble(text, who) {
+    var row = document.createElement('div');
+    row.className = 'mb-2 d-flex ' + (who === 'user' ? 'justify-content-end' : '');
+    var b = document.createElement('div');
+    b.className = 'p-2 px-3 rounded-3 ' + (who === 'user' ? 'bg-primary text-white' : 'bg-light');
+    b.style.whiteSpace = 'pre-wrap'; b.style.maxWidth = '85%';
+    b.textContent = text;
+    row.appendChild(b); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+    return b;
+  }
+
+  async function ask(question) {
+    bubble(question, 'user');
+    var pending = bubble('Thinking…', 'bot');
+    send.disabled = true;
+    try {
+      var r = await fetch('{% url "assistant_ask" %}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+        body: JSON.stringify({question: question, history: history.slice(-6)})
+      });
+      var data = await r.json();
+      pending.textContent = data.answer;
+      history.push({role: 'user', text: question}, {role: 'model', text: data.answer});
+    } catch (e) {
+      pending.textContent = 'Network error. Please try again.';
+    }
+    send.disabled = false;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = input.value.trim();
+    if (q) { input.value = ''; ask(q); }
+  });
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.onclick = function () { ask(c.textContent.trim()); };
+  });
+})();
+</script>
+{% endblock %}

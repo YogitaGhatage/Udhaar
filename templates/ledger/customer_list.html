@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Udhaar{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 fw-bold mb-0">Dashboard</h1>
+  <a href="{% url 'customer_create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add customer</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card p-3 h-100">
+    <div class="stat-label">Total outstanding</div>
+    <div class="stat-value text-danger">₹{{ total_outstanding|floatformat:"-2" }}</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3 h-100">
+    <div class="stat-label">Collected this month</div>
+    <div class="stat-value text-success">₹{{ collected|floatformat:"-2" }}</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3 h-100">
+    <div class="stat-label">Overdue ({{ days }}+ days)</div>
+    <div class="stat-value">{{ overdue_count }}</div>
+  </div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3 h-100">
+    <div class="stat-label">Customers</div>
+    <div class="stat-value">{{ customer_count }}</div>
+  </div></div>
+</div>
+
+<form method="post" action="{% url 'quick_entry' %}" class="card p-3 mb-3">{% csrf_token %}
+  <div class="stat-label mb-2"><i class="bi bi-lightning-charge-fill text-warning"></i> Quick entry</div>
+  <div class="input-group">
+    <input type="text" id="qe" name="text" class="form-control"
+       autocomplete="off" required
+       placeholder='Try: "Ramesh ne 200 diye aur Suresh ko 500 ka saaman diya"'>
+    <button type="button" id="mic" class="btn btn-outline-secondary" title="Speak"><i class="bi bi-mic-fill"></i></button>
+    <button class="btn btn-primary">Add</button>
+  </div>
+  <div class="form-text"><i class="bi bi-stars text-warning"></i> AI understands English, Hindi, Marathi and Hinglish, and you check everything before it is saved.</div>
+</form>
+<script>
+(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mic = document.getElementById('mic');
+  if (!SR) { mic.style.display = 'none'; return; }
+  var rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false;
+  rec.onresult = function (e) { document.getElementById('qe').value = e.results[0][0].transcript; };
+  rec.onend = function () { mic.classList.remove('btn-danger'); };
+  mic.onclick = function () { mic.classList.add('btn-danger'); rec.start(); };
+})();
+</script>
+
+<form method="post" action="{% url 'import_photo' %}" enctype="multipart/form-data" class="card p-3 mb-3">{% csrf_token %}
+  <div class="stat-label mb-2"><i class="bi bi-camera-fill text-warning"></i> Scan your paper khata</div>
+  <div class="input-group">
+    <input type="file" name="photo" accept="image/*" capture="environment" class="form-control" required>
+    <button class="btn btn-primary">Read with AI</button>
+  </div>
+  <div class="form-text">Photograph a page of your notebook. AI reads names, amounts and dates, and you review everything before it is saved.</div>
+</form>
+
+{% if broken_promises or pending_promises %}
+<div class="card p-3 mb-3 border-start border-4 border-warning">
+  <div class="stat-label mb-2"><i class="bi bi-handshake"></i> Promises to watch</div>
+  {% for p in broken_promises %}
+    <div class="py-1"><span class="badge text-bg-danger me-2">Broken</span>
+      <a href="{% url 'customer_detail' p.customer.pk %}">{{ p.customer.name }}</a>
+      promised {{ p.promised_date|date:"d M" }}, not paid</div>
+  {% endfor %}
+  {% for p in pending_promises %}
+    <div class="py-1"><span class="badge text-bg-info me-2">Promised</span>
+      <a href="{% url 'customer_detail' p.customer.pk %}">{{ p.customer.name }}</a>
+      will pay by {{ p.promised_date|date:"d M" }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if top_debtors %}
+<div class="card p-3 mb-3">
+  <div class="stat-label mb-2">Top debtors</div>
+  {% for c in top_debtors %}
+    <div class="d-flex justify-content-between py-1">
+      <a href="{% url 'customer_detail' c.pk %}">{{ c.name }}</a>
+      <strong>₹{{ c.balance_due|floatformat:"-2" }}</strong>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card p-3">
+  <form method="get" class="d-flex gap-2 mb-3 flex-wrap">
+    <div class="input-group flex-grow-1" style="min-width:220px">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name or phone">
+    </div>
+    {% if show_overdue %}<input type="hidden" name="overdue" value="1">{% endif %}
+    <button class="btn btn-outline-secondary">Search</button>
+    {% if show_overdue %}
+      <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary">Show all</a>
+    {% else %}
+      <a href="?overdue=1&days={{ days }}" class="btn btn-outline-danger">Overdue only</a>
+    {% endif %}
+  </form>
+
+  <div class="list-group list-group-flush">
+  {% for c in customers %}
+    <div class="list-group-item cust-row d-flex align-items-center gap-3 px-0">
+      <div class="avatar">{{ c.name|slice:":1"|upper }}</div>
+      <a href="{% url 'customer_detail' c.pk %}" class="flex-grow-1 text-decoration-none text-reset">
+        {% with t=c.trust %}
+        <div class="fw-semibold">{{ c.name }}
+          <span class="badge text-bg-{{ t.css }} ms-1">{{ t.label }}{% if t.score is not None %} · {{ t.score }}{% endif %}</span>
+        </div>
+        {% endwith %}
+        <div class="small text-muted">
+          {{ c.phone|default:"No phone" }}{% if c.last_activity %} · last activity {{ c.last_activity|date:"d M" }}{% endif %}
+          {% with pp=c.pending_promise %}{% if pp %} · <span class="text-info">promised {{ pp.promised_date|date:"d M" }}</span>{% endif %}{% endwith %}
+        </div>
+      </a>
+      <div class="text-end">
+        <div class="fw-bold {% if c.balance_due > 0 %}text-danger{% else %}text-success{% endif %}">₹{{ c.balance_due|floatformat:"-2" }}</div>
+        {% if c.pk in overdue_ids %}<span class="badge text-bg-warning">Overdue</span>{% endif %}
+      </div>
+      {% if c.balance_due > 0 and c.whatsapp_link and not c.pending_promise %}
+        <a href="{{ c.whatsapp_link }}" target="_blank" rel="noopener" class="btn btn-sm btn-success" title="Send WhatsApp reminder">
+          <i class="bi bi-whatsapp"></i></a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-people fs-1"></i>
+      <p class="mb-2">No customers to show yet.</p>
+      <a href="{% url 'customer_create' %}" class="btn btn-primary btn-sm">Add your first customer</a>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  @media print {
+    .navbar, .no-print { display: none !important; }
+    body { background: #fff !important; }
+  }
+</style>
+
+<div class="no-print mb-3 d-flex gap-2">
+  <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-outline-secondary btn-sm">&larr; Back</a>
+  <button onclick="window.print()" class="btn btn-dark btn-sm">Print / Save as PDF</button>
+</div>
+
+<h3>Account statement</h3>
+<p class="mb-1"><strong>Shop:</strong> {{ customer.shop_display_name }}</p>
+<p class="mb-1"><strong>Customer:</strong> {{ customer.name }} {{ customer.phone }}</p>
+<p><strong>Date:</strong> {{ today }}</p>
+
+<table class="table table-sm bg-white">
+  <thead><tr>
+    <th>Date</th><th>Note</th>
+    <th class="text-end">Credit given</th>
+    <th class="text-end">Payment received</th>
+    <th class="text-end">Balance</th>
+  </tr></thead>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.txn.date }}</td>
+    <td>{{ r.txn.note }}</td>
+    <td class="text-end">{% if r.txn.kind == 'credit' %}₹{{ r.txn.amount }}{% endif %}</td>
+    <td class="text-end">{% if r.txn.kind == 'payment' %}₹{{ r.txn.amount }}{% endif %}</td>
+    <td class="text-end">₹{{ r.running }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="5">No entries.</td></tr>
+  {% endfor %}
+</table>
+<h5 class="text-end">Balance due: ₹{{ balance }}</h5>
+{% endblock %}

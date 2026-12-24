@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Login · Udhaar{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+  <div class="card p-4">
+    <h1 class="h4 fw-bold mb-3">Welcome back</h1>
+    <form method="post">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors.0 }}</div>{% endif %}
+      {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+      <button class="btn btn-primary w-100">Login</button>
+    </form>
+    <p class="text-center text-muted mt-3 mb-0">New shop? <a href="{% url 'signup' %}">Create an account</a></p>
+  </div>
+</div></div>
+{% endblock %}
